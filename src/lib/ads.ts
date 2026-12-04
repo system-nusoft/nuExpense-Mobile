@@ -39,6 +39,10 @@ async function requestAppTrackingTransparency(): Promise<void> {
   }
   try {
     await waitForAppActive();
+    // Let the first screen render; iOS silently drops the prompt if it is
+    // requested while the launch transition is still in flight.
+    await new Promise<void>(resolve => setTimeout(resolve, 1000));
+    await waitForAppActive();
     const status = await check(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY);
     if (status === RESULTS.DENIED) {
       await request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY);
@@ -57,8 +61,11 @@ export function initializeAds(): Promise<boolean> {
   if (!initPromise) {
     initPromise = (async () => {
       try {
-        const info = await AdsConsent.gatherConsent();
+        // ATT first: it must appear at launch, before any data that could be
+        // used for tracking is collected (App Review 2.1) - and regardless of
+        // whether UMP consent or the ad request later succeed.
         await requestAppTrackingTransparency();
+        const info = await AdsConsent.gatherConsent();
         if (!info.canRequestAds) {
           return false;
         }

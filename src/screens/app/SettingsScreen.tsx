@@ -80,6 +80,15 @@ export default function SettingsScreen() {
     ? t('premium.activeUntil', {date: new Date(activeEntitlement.expirationDate).toLocaleDateString()})
     : null;
 
+  const premiumPkg = offering?.availablePackages[0];
+  const planPrice = premiumPkg?.product.priceString ?? '';
+  const planPeriodCode = premiumPkg?.product.subscriptionPeriod ?? 'P1M';
+  const planPeriod = t(
+    planPeriodCode.endsWith('Y') ? 'premium.periodYear'
+      : planPeriodCode.endsWith('W') ? 'premium.periodWeek'
+      : 'premium.periodMonth',
+  );
+
   async function handlePurchase() {
     const pkg = offering?.availablePackages[0];
     if (!pkg) {return;}
@@ -195,6 +204,26 @@ export default function SettingsScreen() {
                 <Text style={styles.infoValue}>{t('premium.activeLabel')}</Text>
               </View>
               {activeUntilLabel && <Text style={styles.infoLabel}>{activeUntilLabel}</Text>}
+              {offering?.availablePackages.length ? (
+                <View style={styles.planInfoBlock}>
+                  <Text style={styles.planTitle}>{t('premium.planTitle')}</Text>
+                  <Text style={styles.planPrice}>
+                    {t('premium.planPrice', {price: planPrice, period: planPeriod})}
+                  </Text>
+                  <Text style={styles.planText}>{t('premium.planIncludes')}</Text>
+                  <Text style={styles.planFine}>
+                    {t('premium.autoRenewNotice', {price: planPrice, period: planPeriod})}
+                  </Text>
+                  <View style={styles.planLinks}>
+                    <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
+                      <Text style={styles.restoreText}>{t('legal.privacy')}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => Linking.openURL(TERMS_OF_USE_URL)}>
+                      <Text style={styles.restoreText}>{t('legal.terms')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : null}
               <TouchableOpacity
                 style={styles.manageBtn}
                 onPress={() =>
@@ -208,14 +237,32 @@ export default function SettingsScreen() {
               </TouchableOpacity>
             </>
           ) : offering?.availablePackages.length ? (
-            <TouchableOpacity
-              style={[styles.saveBtn, purchasing && {opacity: 0.6}]}
-              onPress={handlePurchase}
-              disabled={purchasing}>
-              <Text style={styles.saveBtnText}>
-                {purchasing ? t('settings.saving') : t('premium.upgradeButton')}
+            <>
+              <Text style={styles.planTitle}>{t('premium.planTitle')}</Text>
+              <Text style={styles.planPrice}>
+                {t('premium.planPrice', {price: planPrice, period: planPeriod})}
               </Text>
-            </TouchableOpacity>
+              <Text style={styles.planText}>{t('premium.planIncludes')}</Text>
+              <TouchableOpacity
+                style={[styles.saveBtn, purchasing && {opacity: 0.6}]}
+                onPress={handlePurchase}
+                disabled={purchasing}>
+                <Text style={styles.saveBtnText}>
+                  {purchasing ? t('settings.saving') : t('premium.upgradeButton')}
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.planFine}>
+                {t('premium.autoRenewNotice', {price: planPrice, period: planPeriod})}
+              </Text>
+              <View style={styles.planLinks}>
+                <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
+                  <Text style={styles.restoreText}>{t('legal.privacy')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => Linking.openURL(TERMS_OF_USE_URL)}>
+                  <Text style={styles.restoreText}>{t('legal.terms')}</Text>
+                </TouchableOpacity>
+              </View>
+            </>
           ) : (
             <Text style={styles.infoLabel}>{t('premium.offeringUnavailable')}</Text>
           )}
@@ -338,6 +385,12 @@ const styles = StyleSheet.create({
   premiumActiveRow: {flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8},
   infoLabel: {fontSize: 14, color: '#6B7280'},
   infoValue: {fontSize: 14, color: '#111827', fontWeight: '500'},
+  planInfoBlock: {marginTop: 12},
+  planTitle: {fontSize: 16, fontWeight: '700', color: '#263e4e'},
+  planPrice: {fontSize: 15, fontWeight: '600', color: '#3e6378', marginTop: 4},
+  planText: {fontSize: 13, color: '#4b5563', marginTop: 8, marginBottom: 12, lineHeight: 18},
+  planFine: {fontSize: 11, color: '#6b7280', marginTop: 10, lineHeight: 15},
+  planLinks: {flexDirection: 'row', justifyContent: 'center', gap: 24, marginTop: 10},
   restoreBtn: {marginTop: 12, alignItems: 'center'},
   manageBtn: {marginTop: 10, alignItems: 'flex-start'},
   restoreText: {fontSize: 13, color: '#3e6378', fontWeight: '500'},

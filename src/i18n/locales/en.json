@@ -230,7 +230,14 @@
       "featureRecap": "AI monthly spending recaps",
       "featureInsights": "Deeper vendor & trend insights",
       "featureAdFree": "Ad-free tracking"
-    }
+    },
+    "planTitle": "Zingg Premium",
+    "planPrice": "{{price}} / {{period}}",
+    "periodWeek": "week",
+    "periodMonth": "month",
+    "periodYear": "year",
+    "planIncludes": "Includes: AI monthly spending recaps, deeper vendor & trend insights, unlimited history, and no ads.",
+    "autoRenewNotice": "{{price}} per {{period}}. Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically every {{period}} unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your Apple ID account settings."
   },
   "deleteAccount": {
     "button": "Delete account",
